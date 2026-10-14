@@ -83,8 +83,8 @@ pipeline {
         stage('Health Check') {
             steps {
                 echo 'Performing health check...'
-                sleep(time: 15, unit: 'SECONDS')
-                bat "curl -f http://localhost:%DEPLOY_PORT%/actuator/health || exit 1"
+                sleep(time: 30, unit: 'SECONDS')
+                bat "curl -sf http://localhost:%DEPLOY_PORT%/actuator/health || exit 1"
             }
         }
     }
