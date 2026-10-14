@@ -5,7 +5,7 @@ pipeline {
         DOCKER_IMAGE = "healthy-habit-tracker"
         DOCKER_TAG = "${env.BUILD_NUMBER}"
         APP_PORT = "8080"
-        PATH = "C:\\Program Files\\Java\\apache-maven-3.9.16\\bin;${env.PATH}"
+        PATH = "C:\\Program Files\\Java\\apache-maven-3.9.16\\bin;C:\\Users\\Darshan\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
         MAVEN_OPTS = "-XX:+EnableDynamicAgentLoading"
     }
 
@@ -98,7 +98,7 @@ pipeline {
         }
         always {
             echo 'Cleaning up workspace...'
-            cleanWs()
+            deleteDir()
         }
     }
 }
