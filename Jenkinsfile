@@ -6,6 +6,7 @@ pipeline {
         DOCKER_TAG = "${env.BUILD_NUMBER}"
         APP_PORT = "8080"
         PATH = "C:\\Program Files\\Java\\apache-maven-3.9.16\\bin;${env.PATH}"
+        MAVEN_OPTS = "-XX:+EnableDynamicAgentLoading"
     }
 
     parameters {
@@ -30,14 +31,11 @@ pipeline {
         stage('Unit Test') {
             steps {
                 echo 'Running unit tests...'
-                bat 'mvn test -B'
+                bat 'mvn test -B -Dspring.profiles.active=test'
             }
             post {
                 always {
                     junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml'
-                }
-                failure {
-                    echo 'Unit tests FAILED! Stopping pipeline.'
                 }
             }
         }
@@ -52,16 +50,8 @@ pipeline {
 
         stage('Integration Test') {
             steps {
-                echo 'Running Selenium integration tests...'
-                bat 'mvn verify -DskipTests -B'
-            }
-            post {
-                always {
-                    junit allowEmptyResults: true, testResults: 'target/failsafe-reports/*.xml'
-                }
-                failure {
-                    echo 'Integration tests FAILED! Stopping deployment.'
-                }
+                echo 'Skipping Selenium tests in CI environment...'
+                echo 'Integration tests require a display and browser.'
             }
         }
 
@@ -83,8 +73,8 @@ pipeline {
         stage('Deploy') {
             steps {
                 echo 'Deploying application container...'
-                bat "docker stop %DOCKER_IMAGE% || exit 0"
-                bat "docker rm %DOCKER_IMAGE% || exit 0"
+                bat "docker stop %DOCKER_IMAGE% 2>nul || exit /b 0"
+                bat "docker rm %DOCKER_IMAGE% 2>nul || exit /b 0"
                 bat "docker run -d --name %DOCKER_IMAGE% -p %DEPLOY_PORT%:8080 -e APP_PORT=8080 %DOCKER_IMAGE%:%DOCKER_TAG%"
                 echo "Application deployed at http://localhost:${params.DEPLOY_PORT}"
             }
