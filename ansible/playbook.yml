@@ -1,0 +1,120 @@
+---
+- name: Provision and Deploy Healthy Habit Tracker
+  hosts: webservers
+  become: yes
+  vars:
+    app_name: healthy-habit-tracker
+    app_port: 8080
+    app_user: habitapp
+    app_dir: /opt/healthy-habit-tracker
+    docker_image: healthy-habit-tracker
+    docker_tag: latest
+    java_version: "17"
+
+  tasks:
+    # --- System Prerequisites ---
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+
+    - name: Install required system packages
+      apt:
+        name:
+          - apt-transport-https
+          - ca-certificates
+          - curl
+          - software-properties-common
+          - gnupg
+          - lsb-release
+          - python3-pip
+        state: present
+
+    # --- Docker Installation ---
+    - name: Add Docker GPG key
+      apt_key:
+        url: https://download.docker.com/linux/ubuntu/gpg
+        state: present
+
+    - name: Add Docker repository
+      apt_repository:
+        repo: "deb https://download.docker.com/linux/ubuntu {{ ansible_distribution_release }} stable"
+        state: present
+
+    - name: Install Docker
+      apt:
+        name:
+          - docker-ce
+          - docker-ce-cli
+          - containerd.io
+        state: present
+
+    - name: Ensure Docker is started and enabled
+      service:
+        name: docker
+        state: started
+        enabled: yes
+
+    # --- Application User ---
+    - name: Create application user
+      user:
+        name: "{{ app_user }}"
+        groups: docker
+        append: yes
+        shell: /bin/bash
+        create_home: yes
+
+    # --- Application Directory ---
+    - name: Create application directory
+      file:
+        path: "{{ app_dir }}"
+        state: directory
+        owner: "{{ app_user }}"
+        group: "{{ app_user }}"
+        mode: '0755'
+
+    # --- Deploy Application Container ---
+    - name: Stop existing container (if running)
+      docker_container:
+        name: "{{ app_name }}"
+        state: absent
+      ignore_errors: yes
+
+    - name: Deploy application container
+      docker_container:
+        name: "{{ app_name }}"
+        image: "{{ docker_image }}:{{ docker_tag }}"
+        state: started
+        restart_policy: always
+        ports:
+          - "{{ app_port }}:8080"
+        env:
+          APP_PORT: "8080"
+
+    # --- Firewall Configuration ---
+    - name: Allow application port through firewall
+      ufw:
+        rule: allow
+        port: "{{ app_port }}"
+        proto: tcp
+      ignore_errors: yes
+
+    # --- Health Check ---
+    - name: Wait for application to be ready
+      uri:
+        url: "http://localhost:{{ app_port }}/actuator/health"
+        status_code: 200
+      register: health_result
+      until: health_result.status == 200
+      retries: 10
+      delay: 5
+
+    - name: Display health check result
+      debug:
+        msg: "Application is healthy: {{ health_result.json }}"
+
+  handlers:
+    - name: restart docker
+      service:
+        name: docker
+        state: restarted

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthy Habit Tracker - Add/Edit Habit</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand"><h1>Healthy Habit Tracker</h1></div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/habits/new" class="active">Add Habit</a>
+            <a href="/alerts">Alerts</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card form-card">
+            <h2 th:text="${habit.id != null ? 'Edit Habit' : 'Create New Habit'}">Create New Habit</h2>
+
+            <form th:action="${habit.id != null ? '/habits/' + habit.id : '/habits'}" method="post" th:object="${habit}">
+                <div class="form-group">
+                    <label for="name">Habit Name *</label>
+                    <input type="text" id="name" th:field="*{name}" required placeholder="e.g., Morning Run">
+                    <span class="error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" th:field="*{description}" rows="3" placeholder="Describe your habit..."></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="category">Category *</label>
+                        <select id="category" th:field="*{category}" required>
+                            <option value="">Select Category</option>
+                            <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="frequency">Frequency *</label>
+                        <select id="frequency" th:field="*{frequency}" required>
+                            <option value="">Select Frequency</option>
+                            <option th:each="freq : ${frequencies}" th:value="${freq}" th:text="${freq}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="targetCount">Target Count</label>
+                        <input type="number" id="targetCount" th:field="*{targetCount}" min="1" placeholder="e.g., 30">
+                    </div>
+
+                    <div class="form-group" th:if="${habit.id != null}">
+                        <label for="currentCount">Current Count</label>
+                        <input type="number" id="currentCount" th:field="*{currentCount}" min="0">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="startDate">Start Date</label>
+                        <input type="date" id="startDate" th:field="*{startDate}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate">End Date</label>
+                        <input type="date" id="endDate" th:field="*{endDate}">
+                    </div>
+                </div>
+
+                <div class="form-group" th:if="${habit.id != null}">
+                    <label for="status">Status</label>
+                    <select id="status" th:field="*{status}">
+                        <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}"></option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" th:text="${habit.id != null ? 'Update Habit' : 'Create Habit'}">Create Habit</button>
+                    <a href="/" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>Healthy Habit Tracker &copy; 2024 - Diksha Hodage (23102C0082)</p>
+    </footer>
+</body>
+</html>

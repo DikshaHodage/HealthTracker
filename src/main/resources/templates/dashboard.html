@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthy Habit Tracker - Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>Healthy Habit Tracker</h1>
+        </div>
+        <div class="nav-links">
+            <a href="/" class="active">Dashboard</a>
+            <a href="/habits/new">Add Habit</a>
+            <a href="/alerts">Alerts</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Flash Message -->
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="card summary-card">
+                <h3>Total Habits</h3>
+                <span class="stat" th:text="${summary.totalHabits}">0</span>
+            </div>
+            <div class="card summary-card active-card">
+                <h3>Active</h3>
+                <span class="stat" th:text="${summary.activeHabits}">0</span>
+            </div>
+            <div class="card summary-card completed-card">
+                <h3>Completed</h3>
+                <span class="stat" th:text="${summary.completedHabits}">0</span>
+            </div>
+            <div class="card summary-card warning-card">
+                <h3>Behind Schedule</h3>
+                <span class="stat" th:text="${summary.behindSchedule}">0</span>
+            </div>
+            <div class="card summary-card">
+                <h3>Completion Rate</h3>
+                <span class="stat" th:text="${summary.completionRate} + '%'">0%</span>
+            </div>
+        </div>
+
+        <!-- Search & Filter -->
+        <div class="search-bar">
+            <form action="/search" method="get" class="search-form">
+                <input type="text" name="keyword" placeholder="Search habits..." th:value="${keyword}" id="searchInput">
+                <select name="category" id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"></option>
+                </select>
+                <button type="submit" class="btn btn-primary">Search</button>
+                <a href="/" class="btn btn-secondary">Clear</a>
+            </form>
+        </div>
+
+        <!-- Habits Table -->
+        <div class="card">
+            <h2>My Habits</h2>
+            <div th:if="${#lists.isEmpty(habits)}" class="empty-state">
+                <p>No habits found. <a href="/habits/new">Create your first habit!</a></p>
+            </div>
+            <table th:if="${!#lists.isEmpty(habits)}" class="habits-table" id="habitsTable">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Frequency</th>
+                        <th>Progress</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="habit : ${habits}">
+                        <td>
+                            <a th:href="@{/habits/{id}(id=${habit.id})}" th:text="${habit.name}"></a>
+                        </td>
+                        <td><span class="badge" th:text="${habit.category}"></span></td>
+                        <td th:text="${habit.frequency}"></td>
+                        <td>
+                            <div class="progress-bar">
+                                <div class="progress-fill" th:style="'width:' + ${habit.progressPercent} + '%'"></div>
+                            </div>
+                            <small th:text="${habit.currentCount} + '/' + ${habit.targetCount}"></small>
+                        </td>
+                        <td>
+                            <span class="status-badge" th:classappend="${habit.status.name()}" th:text="${habit.status}"></span>
+                        </td>
+                        <td class="actions">
+                            <form th:action="@{/habits/{id}/increment(id=${habit.id})}" method="post" style="display:inline">
+                                <button type="submit" class="btn btn-sm btn-success" th:disabled="${habit.status.name() != 'ACTIVE'}">+1</button>
+                            </form>
+                            <a th:href="@{/habits/{id}/edit(id=${habit.id})}" class="btn btn-sm btn-primary">Edit</a>
+                            <form th:action="@{/habits/{id}/delete(id=${habit.id})}" method="post" style="display:inline"
+                                  onsubmit="return confirm('Delete this habit?')">
+                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>Healthy Habit Tracker &copy; 2024 - Diksha Hodage (23102C0082)</p>
+    </footer>
+</body>
+</html>

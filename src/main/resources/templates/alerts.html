@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthy Habit Tracker - Alerts</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand"><h1>Healthy Habit Tracker</h1></div>
+        <div class="nav-links">
+            <a href="/">Dashboard</a>
+            <a href="/habits/new">Add Habit</a>
+            <a href="/alerts" class="active">Alerts</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="card">
+            <h2>Alerts &amp; Exceptions</h2>
+            <p class="subtitle">Habits that are behind schedule and need attention</p>
+
+            <div th:if="${#lists.isEmpty(habits)}" class="empty-state success-state">
+                <p>All habits are on track! No alerts at this time.</p>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(habits)}">
+                <table class="habits-table">
+                    <thead>
+                        <tr>
+                            <th>Habit</th>
+                            <th>Category</th>
+                            <th>Progress</th>
+                            <th>Gap</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="habit : ${habits}" class="alert-row">
+                            <td>
+                                <a th:href="@{/habits/{id}(id=${habit.id})}" th:text="${habit.name}"></a>
+                            </td>
+                            <td><span class="badge" th:text="${habit.category}"></span></td>
+                            <td>
+                                <div class="progress-bar danger">
+                                    <div class="progress-fill danger" th:style="'width:' + ${habit.progressPercent} + '%'"></div>
+                                </div>
+                                <small th:text="${habit.currentCount} + '/' + ${habit.targetCount}"></small>
+                            </td>
+                            <td>
+                                <span class="gap-badge" th:text="${habit.targetCount - habit.currentCount} + ' remaining'"></span>
+                            </td>
+                            <td>
+                                <form th:action="@{/habits/{id}/increment(id=${habit.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-success">Log Progress</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>Healthy Habit Tracker &copy; 2024 - Diksha Hodage (23102C0082)</p>
+    </footer>
+</body>
+</html>
