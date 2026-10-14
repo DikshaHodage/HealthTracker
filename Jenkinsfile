@@ -33,18 +33,12 @@ pipeline {
                 echo 'Running unit tests...'
                 bat 'mvn test -B -Dspring.profiles.active=test'
             }
-            post {
-                always {
-                    junit allowEmptyResults: true, testResults: 'target/surefire-reports/*.xml'
-                }
-            }
         }
 
         stage('Package') {
             steps {
                 echo 'Packaging the application...'
                 bat 'mvn package -DskipTests -B'
-                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
             }
         }
 
