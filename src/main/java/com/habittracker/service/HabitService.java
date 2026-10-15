@@ -63,6 +63,10 @@ public class HabitService {
         Habit habit = habitRepository.findById(habitId)
                 .orElseThrow(() -> new RuntimeException("Habit not found: " + habitId));
         habit.setCurrentCount(habit.getCurrentCount() + 1);
+        habit.setStreak(habit.getStreak() + 1);
+        if (habit.getStreak() > habit.getBestStreak()) {
+            habit.setBestStreak(habit.getStreak());
+        }
         if (habit.getCurrentCount() >= habit.getTargetCount()) {
             habit.setStatus(HabitStatus.COMPLETED);
         }
