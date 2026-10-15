@@ -45,7 +45,7 @@ class HabitServiceTest {
         habitService.saveHabit(createSampleHabit("Running", HabitCategory.EXERCISE));
         habitService.saveHabit(createSampleHabit("Reading", HabitCategory.READING));
         List<Habit> habits = habitService.getAllHabits();
-        assertEquals(3, habits.size());
+        assertEquals(2, habits.size());
     }
 
     @Test
