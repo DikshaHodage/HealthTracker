@@ -42,6 +42,10 @@ public class Habit {
 
     private LocalDateTime updatedAt;
 
+    private int streak;
+
+    private int bestStreak;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
@@ -87,8 +91,32 @@ public class Habit {
     public LocalDateTime getCreatedAt() { return createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 
+    public int getStreak() { return streak; }
+    public void setStreak(int streak) { this.streak = streak; }
+
+    public int getBestStreak() { return bestStreak; }
+    public void setBestStreak(int bestStreak) { this.bestStreak = bestStreak; }
+
     public int getProgressPercent() {
         if (targetCount == 0) return 0;
         return Math.min(100, (currentCount * 100) / targetCount);
+    }
+
+    public String getCategoryIcon() {
+        if (category == null) return "📋";
+        return switch (category) {
+            case EXERCISE -> "🏋️";
+            case NUTRITION -> "🥗";
+            case SLEEP -> "😴";
+            case HYDRATION -> "💧";
+            case MEDITATION -> "🧘";
+            case READING -> "📚";
+            case OTHER -> "⭐";
+        };
+    }
+
+    public int getDaysActive() {
+        if (startDate == null) return 0;
+        return (int) java.time.temporal.ChronoUnit.DAYS.between(startDate, java.time.LocalDate.now()) + 1;
     }
 }

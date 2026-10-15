@@ -9,6 +9,9 @@ import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+
 @Controller
 public class HabitController {
 
@@ -18,11 +21,24 @@ public class HabitController {
         this.habitService = habitService;
     }
 
+    private static final String[] QUOTES = {
+        "The secret of getting ahead is getting started. — Mark Twain",
+        "We are what we repeatedly do. Excellence is not an act, but a habit. — Aristotle",
+        "Small daily improvements are the key to staggering long-term results. — Robin Sharma",
+        "Success is the sum of small efforts repeated day in and day out. — Robert Collier",
+        "Motivation is what gets you started. Habit is what keeps you going. — Jim Ryun",
+        "Your net worth to the world is usually determined by what remains after your bad habits are subtracted from your good ones. — Benjamin Franklin",
+        "Good habits formed at youth make all the difference. — Aristotle",
+        "Take care of your body. It’s the only place you have to live. — Jim Rohn"
+    };
+
     @GetMapping("/")
     public String dashboard(Model model) {
         model.addAttribute("habits", habitService.getAllHabits());
         model.addAttribute("summary", habitService.getDashboardSummary());
         model.addAttribute("categories", HabitCategory.values());
+        model.addAttribute("todayDate", LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy")));
+        model.addAttribute("quote", QUOTES[(int)(System.currentTimeMillis() / 86400000 % QUOTES.length)]);
         return "dashboard";
     }
 

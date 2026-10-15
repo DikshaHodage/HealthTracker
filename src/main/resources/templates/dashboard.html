@@ -22,25 +22,41 @@
         <!-- Flash Message -->
         <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
 
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <div class="welcome-text">
+                <h2>Good day! &#x1F44B;</h2>
+                <p class="date-text" th:text="${todayDate}">Today's Date</p>
+            </div>
+            <div class="quote-box">
+                <p th:text="${quote}">Motivational quote</p>
+            </div>
+        </div>
+
         <!-- Summary Cards -->
         <div class="summary-cards">
             <div class="card summary-card">
+                <div class="summary-icon">&#x1F4CA;</div>
                 <h3>Total Habits</h3>
                 <span class="stat" th:text="${summary.totalHabits}">0</span>
             </div>
             <div class="card summary-card active-card">
+                <div class="summary-icon">&#x26A1;</div>
                 <h3>Active</h3>
                 <span class="stat" th:text="${summary.activeHabits}">0</span>
             </div>
             <div class="card summary-card completed-card">
+                <div class="summary-icon">&#x2705;</div>
                 <h3>Completed</h3>
                 <span class="stat" th:text="${summary.completedHabits}">0</span>
             </div>
             <div class="card summary-card warning-card">
+                <div class="summary-icon">&#x26A0;&#xFE0F;</div>
                 <h3>Behind Schedule</h3>
                 <span class="stat" th:text="${summary.behindSchedule}">0</span>
             </div>
-            <div class="card summary-card">
+            <div class="card summary-card rate-card">
+                <div class="summary-icon">&#x1F3AF;</div>
                 <h3>Completion Rate</h3>
                 <span class="stat" th:text="${summary.completionRate} + '%'">0%</span>
             </div>
@@ -59,52 +75,68 @@
             </form>
         </div>
 
-        <!-- Habits Table -->
-        <div class="card">
+        <!-- Habits Section -->
+        <div class="section-header">
             <h2>My Habits</h2>
-            <div th:if="${#lists.isEmpty(habits)}" class="empty-state">
-                <p>No habits found. <a href="/habits/new">Create your first habit!</a></p>
+            <a href="/habits/new" class="btn btn-success">+ New Habit</a>
+        </div>
+
+        <div th:if="${#lists.isEmpty(habits)}" class="card empty-state">
+            <div class="empty-icon">&#x1F331;</div>
+            <p>No habits yet. Start building healthy habits today!</p>
+            <a href="/habits/new" class="btn btn-primary" style="margin-top: 1rem;">Create Your First Habit</a>
+        </div>
+
+        <!-- Habit Cards Grid -->
+        <div th:if="${!#lists.isEmpty(habits)}" class="habits-grid">
+            <div th:each="habit : ${habits}" class="habit-card card">
+                <div class="habit-card-header">
+                    <div class="habit-icon-name">
+                        <span class="habit-icon" th:text="${habit.categoryIcon}"></span>
+                        <div>
+                            <a th:href="@{/habits/{id}(id=${habit.id})}" class="habit-name" th:text="${habit.name}"></a>
+                            <span class="badge" th:data-category="${habit.category}" th:text="${habit.category}"></span>
+                        </div>
+                    </div>
+                    <span class="status-badge" th:classappend="${habit.status.name()}" th:text="${habit.status}"></span>
+                </div>
+
+                <p th:if="${habit.description}" class="habit-desc" th:text="${habit.description}"></p>
+
+                <div class="habit-stats-row">
+                    <div class="habit-mini-stat">
+                        <span class="mini-label">Progress</span>
+                        <span class="mini-value" th:text="${habit.currentCount} + '/' + ${habit.targetCount}"></span>
+                    </div>
+                    <div class="habit-mini-stat">
+                        <span class="mini-label">Streak</span>
+                        <span class="mini-value streak-value">&#x1F525; <span th:text="${habit.streak}">0</span></span>
+                    </div>
+                    <div class="habit-mini-stat">
+                        <span class="mini-label">Frequency</span>
+                        <span class="mini-value" th:text="${habit.frequency}"></span>
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" th:classappend="${habit.progressPercent < 30 ? 'danger' : ''}" th:style="'width:' + ${habit.progressPercent} + '%'"></div>
+                </div>
+                <div class="progress-label">
+                    <span th:text="${habit.progressPercent} + '% complete'"></span>
+                    <span th:if="${habit.daysActive > 0}" th:text="'Day ' + ${habit.daysActive}"></span>
+                </div>
+
+                <div class="habit-card-actions">
+                    <form th:action="@{/habits/{id}/increment(id=${habit.id})}" method="post" style="display:inline">
+                        <button type="submit" class="btn btn-sm btn-success" th:disabled="${habit.status.name() != 'ACTIVE'}">+1 Progress</button>
+                    </form>
+                    <a th:href="@{/habits/{id}/edit(id=${habit.id})}" class="btn btn-sm btn-primary">Edit</a>
+                    <form th:action="@{/habits/{id}/delete(id=${habit.id})}" method="post" style="display:inline"
+                          onsubmit="return confirm('Delete this habit?')">
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
+                </div>
             </div>
-            <table th:if="${!#lists.isEmpty(habits)}" class="habits-table" id="habitsTable">
-                <thead>
-                    <tr>
-                        <th>Name</th>
-                        <th>Category</th>
-                        <th>Frequency</th>
-                        <th>Progress</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr th:each="habit : ${habits}">
-                        <td>
-                            <a th:href="@{/habits/{id}(id=${habit.id})}" th:text="${habit.name}"></a>
-                        </td>
-                        <td><span class="badge" th:text="${habit.category}"></span></td>
-                        <td th:text="${habit.frequency}"></td>
-                        <td>
-                            <div class="progress-bar">
-                                <div class="progress-fill" th:style="'width:' + ${habit.progressPercent} + '%'"></div>
-                            </div>
-                            <small th:text="${habit.currentCount} + '/' + ${habit.targetCount}"></small>
-                        </td>
-                        <td>
-                            <span class="status-badge" th:classappend="${habit.status.name()}" th:text="${habit.status}"></span>
-                        </td>
-                        <td class="actions">
-                            <form th:action="@{/habits/{id}/increment(id=${habit.id})}" method="post" style="display:inline">
-                                <button type="submit" class="btn btn-sm btn-success" th:disabled="${habit.status.name() != 'ACTIVE'}">+1</button>
-                            </form>
-                            <a th:href="@{/habits/{id}/edit(id=${habit.id})}" class="btn btn-sm btn-primary">Edit</a>
-                            <form th:action="@{/habits/{id}/delete(id=${habit.id})}" method="post" style="display:inline"
-                                  onsubmit="return confirm('Delete this habit?')">
-                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
-                            </form>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
         </div>
     </div>
 

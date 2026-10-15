@@ -24,6 +24,8 @@ public class DataInitializer implements CommandLineRunner {
             h1.setFrequency(HabitFrequency.DAILY);
             h1.setTargetCount(30);
             h1.setCurrentCount(12);
+            h1.setStreak(12);
+            h1.setBestStreak(12);
             habitRepository.save(h1);
 
             Habit h2 = new Habit();
@@ -33,6 +35,8 @@ public class DataInitializer implements CommandLineRunner {
             h2.setFrequency(HabitFrequency.DAILY);
             h2.setTargetCount(30);
             h2.setCurrentCount(25);
+            h2.setStreak(25);
+            h2.setBestStreak(25);
             habitRepository.save(h2);
 
             Habit h3 = new Habit();
@@ -42,6 +46,8 @@ public class DataInitializer implements CommandLineRunner {
             h3.setFrequency(HabitFrequency.DAILY);
             h3.setTargetCount(30);
             h3.setCurrentCount(5);
+            h3.setStreak(3);
+            h3.setBestStreak(5);
             habitRepository.save(h3);
 
             Habit h4 = new Habit();
@@ -51,6 +57,8 @@ public class DataInitializer implements CommandLineRunner {
             h4.setFrequency(HabitFrequency.DAILY);
             h4.setTargetCount(30);
             h4.setCurrentCount(30);
+            h4.setStreak(30);
+            h4.setBestStreak(30);
             h4.setStatus(HabitStatus.COMPLETED);
             habitRepository.save(h4);
 
@@ -61,6 +69,8 @@ public class DataInitializer implements CommandLineRunner {
             h5.setFrequency(HabitFrequency.DAILY);
             h5.setTargetCount(30);
             h5.setCurrentCount(20);
+            h5.setStreak(8);
+            h5.setBestStreak(15);
             habitRepository.save(h5);
         }
     }
