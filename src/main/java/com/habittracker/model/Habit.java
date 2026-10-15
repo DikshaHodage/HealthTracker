@@ -51,11 +51,22 @@ public class Habit {
         createdAt = LocalDateTime.now();
         updatedAt = LocalDateTime.now();
         if (startDate == null) startDate = LocalDate.now();
+        autoCalculateTarget();
     }
 
     @PreUpdate
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
+        autoCalculateTarget();
+    }
+
+    private void autoCalculateTarget() {
+        if (startDate != null && endDate != null && targetCount == 0) {
+            long totalDays = java.time.temporal.ChronoUnit.DAYS.between(startDate, endDate) + 1;
+            if (totalDays > 0) {
+                targetCount = (int) totalDays;
+            }
+        }
     }
 
     public Long getId() { return id; }
