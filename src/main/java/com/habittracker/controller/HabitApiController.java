@@ -86,7 +86,7 @@ public class HabitApiController {
     public ResponseEntity<?> resume(@PathVariable Long id) {
         try {
             return ResponseEntity.ok(habitService.resumeHabit(id));
-        } catch (IllegalStateException | RuntimeException e) {
+        } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
