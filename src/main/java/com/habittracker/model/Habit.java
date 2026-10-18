@@ -5,6 +5,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "habits")
@@ -16,6 +18,9 @@ public class Habit {
 
     @NotBlank
     private String name;
+
+    @OneToMany(mappedBy = "habit", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<HabitLog> logs = new ArrayList<>();
 
     private String description;
 
@@ -117,6 +122,21 @@ public class Habit {
 
     public int getDaysActive() {
         if (startDate == null) return 0;
-        return (int) java.time.temporal.ChronoUnit.DAYS.between(startDate, java.time.LocalDate.now()) + 1;
+        long days = java.time.temporal.ChronoUnit.DAYS.between(startDate, java.time.LocalDate.now()) + 1;
+        return (int) Math.max(0, days);
+    }
+
+    public boolean isNotStartedYet() {
+        return startDate != null && java.time.LocalDate.now().isBefore(startDate);
+    }
+
+    public int getDaysUntilStart() {
+        if (startDate == null) return 0;
+        long days = java.time.temporal.ChronoUnit.DAYS.between(java.time.LocalDate.now(), startDate);
+        return (int) Math.max(0, days);
+    }
+
+    public boolean isExpired() {
+        return endDate != null && java.time.LocalDate.now().isAfter(endDate) && status == HabitStatus.ACTIVE;
     }
 }

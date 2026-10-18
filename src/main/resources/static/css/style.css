@@ -602,6 +602,22 @@ body {
     border: 1px solid #bbf7d0;
 }
 
+.alert-error {
+    background: linear-gradient(135deg, #fef2f2, #fce4e4);
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    padding: 0.8rem 1.2rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+    font-weight: 500;
+}
+
+input[readonly] {
+    background-color: #f3f4f6;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
 .alert-row {
     background: #fffbeb;
 }
@@ -822,6 +838,119 @@ body {
 .badge[data-category="MEDITATION"] { background: linear-gradient(135deg, #faf5ff, #e9d5ff); color: #6b21a8; }
 .badge[data-category="READING"] { background: linear-gradient(135deg, #fffbeb, #fef3c7); color: #92400e; }
 
+/* Today Card */
+.today-card::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+.today-card .stat {
+    background: linear-gradient(135deg, #d97706, #f59e0b);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.summary-sub {
+    display: block;
+    font-size: 0.7rem;
+    color: #a0aec0;
+    margin-top: 0.15rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Today Status Badges */
+.status-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.today-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+}
+
+.done-badge {
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    color: #166534;
+}
+
+.pending-badge {
+    background: linear-gradient(135deg, #fffbeb, #fef3c7);
+    color: #92400e;
+}
+
+.upcoming-badge {
+    background: linear-gradient(135deg, #eff6ff, #dbeafe);
+    color: #1e40af;
+}
+
+.expired-badge {
+    background: linear-gradient(135deg, #fef2f2, #fecaca);
+    color: #991b1b;
+}
+
+.habit-done-today {
+    border-left: 4px solid #22c55e;
+}
+
+.done-today-message {
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    color: #166534;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.inactive-card {
+    opacity: 0.75;
+    border-left: 4px solid #94a3b8;
+}
+.inactive-card:hover {
+    opacity: 1;
+}
+
+/* Heatmap styles are inline in habit-detail.html */
+
+/* Detail badges row */
+.detail-badges-row {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 0.3rem;
+    flex-wrap: wrap;
+}
+
+.streak-pill, .best-pill, .pct-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.55rem;
+    border-radius: 100px;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.streak-pill {
+    background: linear-gradient(135deg, #fff7ed, #fed7aa);
+    color: #c2410c;
+}
+
+.best-pill {
+    background: linear-gradient(135deg, #fefce8, #fef08a);
+    color: #a16207;
+}
+
+.pct-pill {
+    background: linear-gradient(135deg, #f0fdf4, #bbf7d0);
+    color: #166534;
+}
+
 /* Responsive */
 @media (max-width: 768px) {
     .habits-grid {
@@ -869,5 +998,13 @@ body {
     }
     .actions {
         flex-wrap: wrap;
+    }
+    .status-badges {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .habit-card-header {
+        flex-direction: column;
+        gap: 0.5rem;
     }
 }

@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -66,6 +67,27 @@ class HabitServiceTest {
         habitService.incrementProgress(saved.getId());
         Habit updated = habitService.getHabitById(saved.getId()).orElseThrow();
         assertEquals(1, updated.getCurrentCount());
+        assertEquals(1, updated.getStreak());
+    }
+
+    @Test
+    void testCannotIncrementTwiceInOneDay() {
+        Habit habit = createSampleHabit("Test Habit", HabitCategory.EXERCISE);
+        habit.setTargetCount(30);
+        Habit saved = habitService.saveHabit(habit);
+
+        habitService.incrementProgress(saved.getId());
+        assertThrows(IllegalStateException.class, () -> habitService.incrementProgress(saved.getId()));
+    }
+
+    @Test
+    void testCannotIncrementNonActiveHabit() {
+        Habit habit = createSampleHabit("Paused Habit", HabitCategory.EXERCISE);
+        habit.setTargetCount(30);
+        habit.setStatus(HabitStatus.PAUSED);
+        Habit saved = habitService.saveHabit(habit);
+
+        assertThrows(IllegalStateException.class, () -> habitService.incrementProgress(saved.getId()));
     }
 
     @Test
@@ -77,6 +99,28 @@ class HabitServiceTest {
         habitService.incrementProgress(saved.getId());
         Habit updated = habitService.getHabitById(saved.getId()).orElseThrow();
         assertEquals(HabitStatus.COMPLETED, updated.getStatus());
+    }
+
+    @Test
+    void testValidateRejectsPastStartDate() {
+        Habit habit = createSampleHabit("Bad Habit", HabitCategory.OTHER);
+        habit.setStartDate(LocalDate.now().minusDays(5));
+        assertThrows(IllegalArgumentException.class, () -> habitService.validateHabit(habit, true));
+    }
+
+    @Test
+    void testValidateRejectsEndDateBeforeStartDate() {
+        Habit habit = createSampleHabit("Bad Dates", HabitCategory.OTHER);
+        habit.setStartDate(LocalDate.now().plusDays(5));
+        habit.setEndDate(LocalDate.now().plusDays(2));
+        assertThrows(IllegalArgumentException.class, () -> habitService.validateHabit(habit, true));
+    }
+
+    @Test
+    void testValidateAcceptsTodayStartDate() {
+        Habit habit = createSampleHabit("Today Habit", HabitCategory.OTHER);
+        habit.setStartDate(LocalDate.now());
+        assertDoesNotThrow(() -> habitService.validateHabit(habit, true));
     }
 
     @Test

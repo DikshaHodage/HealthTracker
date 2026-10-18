@@ -17,16 +17,96 @@
     </nav>
 
     <div class="container">
+        <!-- Flash Messages -->
+        <div th:if="${message}" class="alert alert-success" th:text="${message}"></div>
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
         <div class="card">
             <div class="detail-header">
                 <div class="habit-icon-name">
                     <span class="habit-icon-lg" th:text="${habit.categoryIcon}"></span>
-                    <h2 th:text="${habit.name}">Habit Name</h2>
+                    <div>
+                        <h2 th:text="${habit.name}">Habit Name</h2>
+                        <div class="detail-badges-row">
+                            <span class="streak-pill" th:if="${habit.streak > 0}">&#x1F525; <span th:text="${habit.streak}">0</span>-day streak</span>
+                            <span class="best-pill" th:if="${habit.bestStreak > 0}">Best: <span th:text="${habit.bestStreak}">0</span></span>
+                            <span class="pct-pill" th:text="${habit.progressPercent} + '%'">0%</span>
+                        </div>
+                    </div>
                 </div>
-                <span class="status-badge" th:classappend="${habit.status.name()}" th:text="${habit.status}"></span>
+                <div class="status-badges">
+                    <span th:if="${habit.status.name() == 'ACTIVE' and loggedToday}"
+                          class="today-badge done-badge">&#x2705; Done today</span>
+                    <span th:if="${habit.status.name() == 'ACTIVE' and !loggedToday and !habit.notStartedYet and !habit.expired}"
+                          class="today-badge pending-badge">&#x23F3; Pending today</span>
+                    <span th:if="${habit.notStartedYet}"
+                          class="today-badge upcoming-badge">&#x1F4C5; Starts in <span th:text="${habit.daysUntilStart}">0</span> days</span>
+                    <span th:if="${habit.expired}"
+                          class="today-badge expired-badge">&#x23F0; Expired</span>
+                    <span class="status-badge" th:classappend="${habit.status.name()}" th:text="${habit.status}"></span>
+                </div>
             </div>
 
             <p th:if="${habit.description}" th:text="${habit.description}" class="description"></p>
+
+            <!-- Year Heatmap -->
+            <style>
+                .hm-box{background:#161b22;border-radius:14px;padding:20px 20px 14px;margin:1.5rem 0;border:1px solid #30363d;overflow-x:auto}
+                .hm-table{border-collapse:separate;border-spacing:3px}
+                .hm-table td{width:13px;height:13px;border-radius:3px;padding:0;border:none}
+                .hm-empty{background:transparent}
+                .hm-nolog{background:#21262d;outline:1px solid rgba(255,255,255,0.04)}
+                .hm-done{background:#39d353;outline:1px solid rgba(255,255,255,0.06)}
+                .hm-today-ring{outline:2px solid #58a6ff!important;outline-offset:-1px}
+                .hm-label{color:#8b949e;font-size:11px;font-weight:500;padding-right:8px;text-align:right;background:transparent;width:30px}
+                .hm-mlabel{color:#8b949e;font-size:11px;font-weight:600;background:transparent;text-align:left;padding:0 0 4px}
+                .hm-foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;flex-wrap:wrap;gap:8px}
+                .hm-foot span{color:#8b949e;font-size:12px;font-weight:500}
+                .hm-legend{display:flex;align-items:center;gap:4px}
+                .hm-legend-cell{display:inline-block;width:11px;height:11px;border-radius:2px}
+                .hm-l0{background:#21262d}.hm-l1{background:#0e4429}.hm-l2{background:#006d32}.hm-l3{background:#39d353}
+            </style>
+            <div class="hm-box">
+                <div style="overflow-x:auto;padding-bottom:4px;">
+                    <table class="hm-table">
+                        <thead>
+                            <tr>
+                                <th class="hm-label"></th>
+                                <th th:each="cell, cellStat : ${heatmap['rows'][0]}" class="hm-mlabel">
+                                    <th:block th:each="label : ${heatmap['monthLabels']}">
+                                        <span th:if="${label['col'] == cellStat.index}" th:text="${label['name']}"></span>
+                                    </th:block>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="row, rowStat : ${heatmap['rows']}">
+                                <td class="hm-label">
+                                    <span th:if="${rowStat.index == 1}">Mon</span>
+                                    <span th:if="${rowStat.index == 3}">Wed</span>
+                                    <span th:if="${rowStat.index == 5}">Fri</span>
+                                </td>
+                                <th:block th:each="cell : ${row}">
+                                    <td th:if="${cell['empty']}" class="hm-empty"></td>
+                                    <td th:unless="${cell['empty']}"
+                                        th:class="${cell['completed'] ? 'hm-done' : 'hm-nolog'} + ' ' + ${cell['today'] ? 'hm-today-ring' : ''}"></td>
+                                </th:block>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="hm-foot">
+                    <span th:text="${heatmap['totalLogged']} + ' days logged in the past year'"></span>
+                    <div class="hm-legend">
+                        <span>Less</span>
+                        <span class="hm-legend-cell hm-l0"></span>
+                        <span class="hm-legend-cell hm-l1"></span>
+                        <span class="hm-legend-cell hm-l2"></span>
+                        <span class="hm-legend-cell hm-l3"></span>
+                        <span>More</span>
+                    </div>
+                </div>
+            </div>
 
             <div class="detail-grid">
                 <div class="detail-item">
@@ -55,7 +135,8 @@
                 </div>
                 <div class="detail-item">
                     <strong>Days Active</strong>
-                    <span th:text="${habit.daysActive} + ' days'"></span>
+                    <span th:if="${!habit.notStartedYet}" th:text="${habit.daysActive} + ' days'"></span>
+                    <span th:if="${habit.notStartedYet}" th:text="'Starts in ' + ${habit.daysUntilStart} + ' days'"></span>
                 </div>
             </div>
 
@@ -69,12 +150,25 @@
                     <span th:text="${habit.currentCount}">0</span> / <span th:text="${habit.targetCount}">0</span>
                     (<span th:text="${habit.progressPercent}">0</span>%)
                 </p>
-                <form th:action="@{/habits/{id}/increment(id=${habit.id})}" method="post" th:if="${habit.status.name() == 'ACTIVE'}">
+                <form th:action="@{/habits/{id}/increment(id=${habit.id})}" method="post"
+                      th:if="${habit.status.name() == 'ACTIVE' and !loggedToday and !habit.notStartedYet and !habit.expired}">
                     <button type="submit" class="btn btn-success">Log Progress (+1)</button>
                 </form>
+                <div th:if="${habit.status.name() == 'ACTIVE' and loggedToday}" class="done-today-message">
+                    &#x2705; You've already logged progress for today. Great job!
+                </div>
             </div>
 
             <div class="detail-actions">
+                <form th:if="${habit.status.name() == 'COMPLETED'}"
+                      th:action="@{/habits/{id}/renew(id=${habit.id})}" method="post" style="display:inline"
+                      onsubmit="return confirm('Renew this habit? Progress resets to 0 and it starts fresh today.')">
+                    <button type="submit" class="btn btn-success">&#x1F504; Renew Habit</button>
+                </form>
+                <form th:if="${habit.status.name() == 'PAUSED' or habit.status.name() == 'ABANDONED'}"
+                      th:action="@{/habits/{id}/resume(id=${habit.id})}" method="post" style="display:inline">
+                    <button type="submit" class="btn btn-success">&#x25B6; Resume Habit</button>
+                </form>
                 <a th:href="@{/habits/{id}/edit(id=${habit.id})}" class="btn btn-primary">Edit</a>
                 <a href="/" class="btn btn-secondary">Back to Dashboard</a>
             </div>
