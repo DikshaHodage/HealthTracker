@@ -190,7 +190,7 @@ public class HabitController {
         try {
             habitService.incrementProgress(id);
             redirectAttributes.addFlashAttribute("message", "Progress logged!");
-        } catch (IllegalStateException e) {
+        } catch (RuntimeException e) {
             redirectAttributes.addFlashAttribute("error", e.getMessage());
         }
         return "redirect:/";

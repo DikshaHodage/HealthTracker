@@ -79,7 +79,13 @@ public class HabitService {
     }
 
     public List<Habit> getBehindScheduleHabits() {
-        return habitRepository.findBehindScheduleHabits();
+        LocalDate today = LocalDate.now();
+        Set<Long> loggedToday = getHabitIdsLoggedToday();
+        return habitRepository.findByStatus(HabitStatus.ACTIVE).stream()
+                .filter(h -> h.getStartDate() == null || !today.isBefore(h.getStartDate()))
+                .filter(h -> h.getEndDate() == null || !today.isAfter(h.getEndDate()))
+                .filter(h -> !loggedToday.contains(h.getId()))
+                .collect(java.util.stream.Collectors.toList());
     }
 
     public Habit incrementProgress(Long habitId) {
@@ -237,18 +243,17 @@ public class HabitService {
         long active = habitRepository.countByStatus(HabitStatus.ACTIVE);
         long completed = habitRepository.countByStatus(HabitStatus.COMPLETED);
         long paused = habitRepository.countByStatus(HabitStatus.PAUSED);
-        long behindSchedule = habitRepository.findBehindScheduleHabits().size();
-
         List<Habit> activeHabits = habitRepository.findByStatus(HabitStatus.ACTIVE);
         LocalDate today = LocalDate.now();
+        Set<Long> loggedToday = getHabitIdsLoggedToday();
         long trackableToday = activeHabits.stream()
                 .filter(h -> h.getStartDate() == null || !today.isBefore(h.getStartDate()))
                 .filter(h -> h.getEndDate() == null || !today.isAfter(h.getEndDate()))
                 .count();
-        Set<Long> loggedToday = getHabitIdsLoggedToday();
         long doneToday = activeHabits.stream()
                 .filter(h -> loggedToday.contains(h.getId()))
                 .count();
+        long behindSchedule = trackableToday - doneToday;
 
         summary.put("totalHabits", total);
         summary.put("activeHabits", active);
